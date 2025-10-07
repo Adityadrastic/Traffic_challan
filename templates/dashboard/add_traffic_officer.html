@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Traffic Officer - STFMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Add New Traffic Police Officer</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Traffic Officer Registration Form</h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.police_id.id_for_label }}" class="form-label">Police ID *</label>
+                                    {{ form.police_id }}
+                                    {% if form.police_id.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.police_id.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.officer_name.id_for_label }}" class="form-label">Officer Name *</label>
+                                    {{ form.officer_name }}
+                                    {% if form.officer_name.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.officer_name.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.police_station.id_for_label }}" class="form-label">Police Station *</label>
+                                    {{ form.police_station }}
+                                    {% if form.police_station.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.police_station.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.court.id_for_label }}" class="form-label">Court *</label>
+                                    {{ form.court }}
+                                    {% if form.court.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.court.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-secondary" onclick="history.back()">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Register Officer
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Registration Guidelines</h6>
+                </div>
+                <div class="card-body">
+                    <h6>Important Notes:</h6>
+                    <ul class="small">
+                        <li>All fields marked with * are required</li>
+                        <li>Police ID must be unique</li>
+                        <li>Default email will be: {police_id}@stfms.com</li>
+                        <li>Default password will be: password123</li>
+                        <li>Officer should change password after first login</li>
+                        <li>Officer will be able to issue fines after registration</li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <h6>Officer Responsibilities:</h6>
+                    <ul class="small">
+                        <li>Issue traffic violation fines</li>
+                        <li>Check driver's past fine history</li>
+                        <li>Verify revenue licenses</li>
+                        <li>View and manage issued fines</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card shadow mt-3">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Quick Stats</h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <h4 class="text-primary">{{ total_tpos }}</h4>
+                        <p class="text-muted">Total TPOs Registered</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Form validation
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+</script>
+{% endblock %}

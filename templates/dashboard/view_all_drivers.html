@@ -1,0 +1,393 @@
+{% extends 'base.html' %}
+
+{% block title %}View All Drivers - STFMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">All Registered Drivers</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            {% if user.user_type == 'mtd' %}
+                <a href="{% url 'add_driver' %}" class="btn btn-primary me-2">
+                    <i class="fas fa-user-plus me-2"></i>Add New Driver
+                </a>
+            {% endif %}
+            <div class="btn-group me-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()">
+                    <i class="fas fa-print me-1"></i>Print
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="exportTableToCSV()">
+                    <i class="fas fa-download me-1"></i>Export CSV
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Drivers</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_drivers }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Active Licenses</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ active_licenses }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Expiring Soon</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ expiring_soon }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">Expired Licenses</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ expired_licenses }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-times-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="input-group">
+                <input type="text" id="search-input" class="form-control" placeholder="Search drivers...">
+                <button class="btn btn-outline-secondary" type="button">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+        <div class="col-md-6 text-end">
+            <span class="badge bg-primary fs-6">{{ page_obj.paginator.count }} Drivers</span>
+        </div>
+    </div>
+
+    <!-- Drivers Table -->
+    <div class="card shadow">
+        <div class="card-header">
+            <h6 class="m-0 font-weight-bold text-primary">Driver Information</h6>
+        </div>
+        <div class="card-body">
+            {% if drivers %}
+                <div class="table-responsive">
+                    <table class="table table-hover" id="drivers-table">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>License ID</th>
+                                <th>Driver Name</th>
+                                <th>Email</th>
+                                <th>Address</th>
+                                <th>Vehicle Class</th>
+                                <th>Issue Date</th>
+                                <th>Expiry Date</th>
+                                <th>Fines</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for driver in drivers %}
+                            <tr>
+                                <td><strong>{{ driver.license_id }}</strong></td>
+                                <td>{{ driver.driver_name }}</td>
+                                <td>{{ driver.user.email }}</td>
+                                <td>{{ driver.home_address }}</td>
+                                <td>{{ driver.class_of_vehicle }}</td>
+                                <td>{{ driver.license_issue_date }}</td>
+                                <td>
+                                    {% if driver.license_expire_date %}
+                                        <span class="{% if driver.license_expire_date|date:'Y-m-d' < today %}text-danger{% elif driver.license_expire_date|date:'Y-m-d' < warning_date %}text-warning{% else %}text-success{% endif %}">
+                                            {{ driver.license_expire_date }}
+                                        </span>
+                                    {% else %}
+                                        <span class="text-muted">N/A</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-info me-1">{{ driver.total_fines }} Total</span>
+                                    {% if driver.pending_fines > 0 %}
+                                        <span class="badge bg-warning">{{ driver.pending_fines }} Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if driver.license_expire_date %}
+                                        {% if driver.license_expire_date|date:'Y-m-d' < today %}
+                                            <span class="badge bg-danger">Expired</span>
+                                        {% elif driver.license_expire_date|date:'Y-m-d' < warning_date %}
+                                            <span class="badge bg-warning">Expiring Soon</span>
+                                        {% else %}
+                                            <span class="badge bg-success">Valid</span>
+                                        {% endif %}
+                                    {% else %}
+                                        <span class="badge bg-secondary">Unknown</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#viewDriverModal{{ driver.license_id }}">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        {% if user.user_type == 'mtd' %}
+                                            <a href="{% url 'edit_driver' driver.license_id %}" class="btn btn-outline-warning">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteDriverModal{{ driver.license_id }}">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                {% if is_paginated %}
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">&laquo; First</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                            </li>
+                        {% endif %}
+                        
+                        <li class="page-item active">
+                            <span class="page-link">
+                                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-users fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No drivers found</h5>
+                    <p class="text-muted">Drivers will appear here once they are registered.</p>
+                    {% if user.user_type == 'mtd' %}
+                        <a href="{% url 'add_driver' %}" class="btn btn-primary">
+                            <i class="fas fa-user-plus me-2"></i>Add First Driver
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- View Driver Modals -->
+{% for driver in drivers %}
+<div class="modal fade" id="viewDriverModal{{ driver.license_id }}" tabindex="-1" aria-labelledby="viewDriverModalLabel{{ driver.license_id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewDriverModalLabel{{ driver.license_id }}">Driver Details - {{ driver.driver_name }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Personal Information</h6>
+                        <table class="table table-borderless">
+                            <tr><td><strong>License ID:</strong></td><td>{{ driver.license_id }}</td></tr>
+                            <tr><td><strong>Driver Name:</strong></td><td>{{ driver.driver_name }}</td></tr>
+                            <tr><td><strong>Email:</strong></td><td>{{ driver.user.email }}</td></tr>
+                            <tr><td><strong>Address:</strong></td><td>{{ driver.home_address }}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>License Information</h6>
+                        <table class="table table-borderless">
+                            <tr><td><strong>Vehicle Class:</strong></td><td>{{ driver.class_of_vehicle }}</td></tr>
+                            <tr><td><strong>Issue Date:</strong></td><td>{{ driver.license_issue_date }}</td></tr>
+                            <tr><td><strong>Expiry Date:</strong></td><td>{{ driver.license_expire_date }}</td></tr>
+                            <tr><td><strong>Status:</strong></td><td>
+                                {% if driver.license_expire_date %}
+                                    {% if driver.license_expire_date|date:'Y-m-d' < today %}
+                                        <span class="badge bg-danger">Expired</span>
+                                    {% elif driver.license_expire_date|date:'Y-m-d' < warning_date %}
+                                        <span class="badge bg-warning">Expiring Soon</span>
+                                    {% else %}
+                                        <span class="badge bg-success">Valid</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge bg-secondary">Unknown</span>
+                                {% endif %}
+                            </td></tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-12">
+                        <h6>Fine Statistics</h6>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card bg-primary text-white">
+                                    <div class="card-body text-center">
+                                        <h4>{{ driver.total_fines }}</h4>
+                                        <small>Total Fines</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-warning text-white">
+                                    <div class="card-body text-center">
+                                        <h4>{{ driver.pending_fines }}</h4>
+                                        <small>Pending</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-success text-white">
+                                    <div class="card-body text-center">
+                                        <h4>{{ driver.paid_fines }}</h4>
+                                        <small>Paid</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                {% if user.user_type == 'mtd' %}
+                    <a href="{% url 'edit_driver' driver.license_id %}" class="btn btn-warning">
+                        <i class="fas fa-edit me-2"></i>Edit
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Delete Driver Modals -->
+{% if user.user_type == 'mtd' %}
+{% for driver in drivers %}
+<div class="modal fade" id="deleteDriverModal{{ driver.license_id }}" tabindex="-1" aria-labelledby="deleteDriverModalLabel{{ driver.license_id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteDriverModalLabel{{ driver.license_id }}">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete driver <strong>{{ driver.driver_name }}</strong> ({{ driver.license_id }})?</p>
+                <p class="text-danger">This action cannot be undone and will remove all associated data.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{% url 'delete_driver' driver.license_id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i>Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+
+<script>
+function exportTableToCSV() {
+    var table = document.getElementById('drivers-table');
+    var csv = [];
+    var rows = table.querySelectorAll('tr');
+    
+    for (var i = 0; i < rows.length; i++) {
+        var row = [], cols = rows[i].querySelectorAll('td, th');
+        
+        for (var j = 0; j < cols.length; j++) {
+            var text = cols[j].innerText.replace(/"/g, '""');
+            row.push('"' + text + '"');
+        }
+        
+        csv.push(row.join(','));
+    }
+    
+    var csvContent = 'data:text/csv;charset=utf-8,' + csv.join('\n');
+    var encodedUri = encodeURI(csvContent);
+    var link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', 'drivers.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Search functionality
+document.getElementById('search-input').addEventListener('input', function() {
+    var searchTerm = this.value.toLowerCase();
+    var tableRows = document.querySelectorAll('#drivers-table tbody tr');
+    
+    tableRows.forEach(function(row) {
+        var text = row.textContent.toLowerCase();
+        if (text.includes(searchTerm)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}

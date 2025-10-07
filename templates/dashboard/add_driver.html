@@ -1,0 +1,205 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Driver - STFMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Add New Driver</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{% if dashboard_url %}{% url dashboard_url %}{% else %}{% url 'mtd_dashboard' %}{% endif %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Driver Registration Form</h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.license_id.id_for_label }}" class="form-label">License ID *</label>
+                                    {{ form.license_id }}
+                                    {% if form.license_id.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.license_id.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.driver_name.id_for_label }}" class="form-label">Driver Name *</label>
+                                    {{ form.driver_name }}
+                                    {% if form.driver_name.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.driver_name.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.home_address.id_for_label }}" class="form-label">Home Address *</label>
+                                    {{ form.home_address }}
+                                    {% if form.home_address.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.home_address.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.class_of_vehicle.id_for_label }}" class="form-label">Class of Vehicle *</label>
+                                    {{ form.class_of_vehicle }}
+                                    {% if form.class_of_vehicle.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.class_of_vehicle.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.license_issue_date.id_for_label }}" class="form-label">License Issue Date *</label>
+                                    {{ form.license_issue_date }}
+                                    {% if form.license_issue_date.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.license_issue_date.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.license_expire_date.id_for_label }}" class="form-label">License Expiry Date *</label>
+                                    {{ form.license_expire_date }}
+                                    {% if form.license_expire_date.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.license_expire_date.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-secondary" onclick="history.back()">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Register Driver
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Registration Guidelines</h6>
+                </div>
+                <div class="card-body">
+                    <h6>Important Notes:</h6>
+                    <ul class="small">
+                        <li>All fields marked with * are required</li>
+                        <li>License ID must be unique</li>
+                        <li>Default email will be: {license_id}@stfms.com</li>
+                        <li>Default password will be: password123</li>
+                        <li>Driver should change password after first login</li>
+                        <li>License expiry date should be in the future</li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <h6>Vehicle Classes:</h6>
+                    <ul class="small">
+                        <li>Motor Car</li>
+                        <li>Motor Cycle</li>
+                        <li>Heavy Vehicle</li>
+                        <li>Light Vehicle</li>
+                        <li>Three Wheeler</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card shadow mt-3">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Quick Stats</h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <h4 class="text-primary">{{ total_drivers }}</h4>
+                        <p class="text-muted">Total Drivers Registered</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Form validation
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+
+// Set minimum date for expiry date
+document.addEventListener('DOMContentLoaded', function() {
+    var issueDateInput = document.getElementById('id_license_issue_date');
+    var expireDateInput = document.getElementById('id_license_expire_date');
+    
+    if (issueDateInput && expireDateInput) {
+        issueDateInput.addEventListener('change', function() {
+            expireDateInput.setAttribute('min', this.value);
+        });
+    }
+});
+</script>
+{% endblock %}

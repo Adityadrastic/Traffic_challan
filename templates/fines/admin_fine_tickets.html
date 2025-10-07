@@ -1,0 +1,266 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin - Fine Tickets - STFMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Fine Tickets Management</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{% url 'add_fine_ticket' %}" class="btn btn-primary me-2">
+                <i class="fas fa-plus me-2"></i>Add New Fine Ticket
+            </a>
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary me-2">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+            <div class="btn-group me-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()">
+                    <i class="fas fa-print me-1"></i>Print
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="exportTableToCSV()">
+                    <i class="fas fa-download me-1"></i>Export CSV
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="input-group">
+                <input type="text" id="search-input" class="form-control" placeholder="Search fine tickets...">
+                <button class="btn btn-outline-secondary" type="button">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+        <div class="col-md-6 text-end">
+            <span class="badge bg-primary fs-6">{{ tickets.count }} Fine Tickets</span>
+        </div>
+    </div>
+
+    <!-- Fine Tickets Table -->
+    <div class="card shadow">
+        <div class="card-header">
+            <h6 class="m-0 font-weight-bold text-primary">Fine Ticket Information</h6>
+        </div>
+        <div class="card-body">
+            {% if tickets %}
+                <div class="table-responsive">
+                    <table class="table table-hover" id="tickets-table">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Fine ID</th>
+                                <th>Section of Act</th>
+                                <th>Provision</th>
+                                <th>Fine Amount (Rs.)</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ticket in tickets %}
+                            <tr>
+                                <td><strong>{{ ticket.fine_id }}</strong></td>
+                                <td>{{ ticket.section_of_act }}</td>
+                                <td>{{ ticket.provision }}</td>
+                                <td class="text-end">
+                                    <span class="badge bg-primary fs-6">{{ ticket.fine_amount }}</span>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#viewTicketModal{{ ticket.fine_id }}">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#editTicketModal{{ ticket.fine_id }}">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteTicketModal{{ ticket.fine_id }}">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                {% if is_paginated %}
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">&laquo; First</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                            </li>
+                        {% endif %}
+                        
+                        <li class="page-item active">
+                            <span class="page-link">
+                                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-receipt fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No fine tickets found</h5>
+                    <p class="text-muted">Fine tickets will appear here once they are added to the system.</p>
+                    <a href="{% url 'add_fine_ticket' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-2"></i>Add First Fine Ticket
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- View Ticket Modals -->
+{% for ticket in tickets %}
+<div class="modal fade" id="viewTicketModal{{ ticket.fine_id }}" tabindex="-1" aria-labelledby="viewTicketModalLabel{{ ticket.fine_id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewTicketModalLabel{{ ticket.fine_id }}">Fine Ticket Details - {{ ticket.fine_id }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-borderless">
+                    <tr><td><strong>Fine ID:</strong></td><td>{{ ticket.fine_id }}</td></tr>
+                    <tr><td><strong>Section of Act:</strong></td><td>{{ ticket.section_of_act }}</td></tr>
+                    <tr><td><strong>Provision:</strong></td><td>{{ ticket.provision }}</td></tr>
+                    <tr><td><strong>Fine Amount:</strong></td><td>Rs. {{ ticket.fine_amount }}</td></tr>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#editTicketModal{{ ticket.fine_id }}">
+                    <i class="fas fa-edit me-2"></i>Edit
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Edit Ticket Modals -->
+{% for ticket in tickets %}
+<div class="modal fade" id="editTicketModal{{ ticket.fine_id }}" tabindex="-1" aria-labelledby="editTicketModalLabel{{ ticket.fine_id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editTicketModalLabel{{ ticket.fine_id }}">Edit Fine Ticket - {{ ticket.fine_id }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form method="post" action="{% url 'edit_fine_ticket' ticket.fine_id %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Section of Act</label>
+                        <input type="text" class="form-control" name="section_of_act" value="{{ ticket.section_of_act }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Provision</label>
+                        <input type="text" class="form-control" name="provision" value="{{ ticket.provision }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Fine Amount (Rs.)</label>
+                        <input type="number" class="form-control" name="fine_amount" value="{{ ticket.fine_amount }}" step="0.01" min="0" required>
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-save me-2"></i>Update Ticket
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Delete Ticket Modals -->
+{% for ticket in tickets %}
+<div class="modal fade" id="deleteTicketModal{{ ticket.fine_id }}" tabindex="-1" aria-labelledby="deleteTicketModalLabel{{ ticket.fine_id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteTicketModalLabel{{ ticket.fine_id }}">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete fine ticket <strong>{{ ticket.fine_id }}</strong>?</p>
+                <p class="text-danger">This action cannot be undone and will remove all associated data.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{% url 'delete_fine_ticket' ticket.fine_id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i>Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<script>
+function exportTableToCSV() {
+    var table = document.getElementById('tickets-table');
+    var csv = [];
+    var rows = table.querySelectorAll('tr');
+    
+    for (var i = 0; i < rows.length; i++) {
+        var row = [], cols = rows[i].querySelectorAll('td, th');
+        
+        for (var j = 0; j < cols.length; j++) {
+            var text = cols[j].innerText.replace(/"/g, '""');
+            row.push('"' + text + '"');
+        }
+        
+        csv.push(row.join(','));
+    }
+    
+    var csvContent = 'data:text/csv;charset=utf-8,' + csv.join('\n');
+    var encodedUri = encodeURI(csvContent);
+    var link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', 'admin_fine_tickets.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Search functionality
+document.getElementById('search-input').addEventListener('input', function() {
+    var searchTerm = this.value.toLowerCase();
+    var tableRows = document.querySelectorAll('#tickets-table tbody tr');
+    
+    tableRows.forEach(function(row) {
+        var text = row.textContent.toLowerCase();
+        if (text.includes(searchTerm)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}

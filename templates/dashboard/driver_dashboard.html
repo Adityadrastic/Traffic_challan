@@ -1,0 +1,301 @@
+{% extends 'base.html' %}
+
+{% block title %}Driver Dashboard - STFMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            <div class="position-sticky pt-3">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'driver_dashboard' %}">
+                            <i class="fas fa-tachometer-alt me-2"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'pending_fines' %}">
+                            <i class="fas fa-clock me-2"></i>
+                            Pending Fines
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'paid_fines' %}">
+                            <i class="fas fa-check-circle me-2"></i>
+                            Paid Fines
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'fine_tickets' %}">
+                            <i class="fas fa-receipt me-2"></i>
+                            Fine Provisions
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">Driver Dashboard</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <div class="btn-group me-2">
+                        <span class="btn btn-sm btn-outline-secondary">License ID: {{ driver.license_id }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- License Warning -->
+            {% if license_warning %}
+            <div class="alert alert-warning alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                <strong>License Expiry Warning:</strong> Your license will expire in {{ days_to_expiry }} days. Please renew it soon.
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endif %}
+
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-primary shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                        Total Fines</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_fines }}</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-receipt fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-warning shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                        Pending Fines</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ pending_fines }}</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-clock fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-success shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                        Paid Fines</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ paid_fines }}</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-info shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                        Days to Expiry</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ days_to_expiry }}</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-calendar-alt fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Summary -->
+            <div class="row mb-4">
+                <div class="col-xl-6 col-lg-7">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                            <h6 class="m-0 font-weight-bold text-primary">Financial Summary</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-6">
+                                    <div class="text-center">
+                                        <h4 class="text-warning">Rs. {{ pending_amount|floatformat:2 }}</h4>
+                                        <p class="text-muted">Pending Amount</p>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-center">
+                                        <h4 class="text-success">Rs. {{ paid_amount|floatformat:2 }}</h4>
+                                        <p class="text-muted">Paid Amount</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-6 col-lg-5">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                            <h6 class="m-0 font-weight-bold text-primary">License Status</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center">
+                                {% if license_warning %}
+                                    <h4 class="text-warning">{{ days_to_expiry }}</h4>
+                                    <p class="text-muted">Days until expiry</p>
+                                    <div class="alert alert-warning small">
+                                        <i class="fas fa-exclamation-triangle me-1"></i>
+                                        Renew your license soon!
+                                    </div>
+                                {% else %}
+                                    <h4 class="text-success">{{ days_to_expiry }}</h4>
+                                    <p class="text-muted">Days until expiry</p>
+                                    <div class="alert alert-success small">
+                                        <i class="fas fa-check-circle me-1"></i>
+                                        License is valid
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Fines -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                            <h6 class="m-0 font-weight-bold text-primary">Recent Fines</h6>
+                            <div>
+                                <a href="{% url 'pending_fines' %}" class="btn btn-sm btn-warning me-2">View Pending</a>
+                                <a href="{% url 'paid_fines' %}" class="btn btn-sm btn-success">View Paid</a>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            {% if recent_fines %}
+                                <div class="table-responsive">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Ref No</th>
+                                                <th>Vehicle</th>
+                                                <th>Place</th>
+                                                <th>Amount</th>
+                                                <th>Date</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for fine in recent_fines %}
+                                            <tr>
+                                                <td>{{ fine.ref_no }}</td>
+                                                <td>{{ fine.vehicle_no }}</td>
+                                                <td>{{ fine.place }}</td>
+                                                <td>Rs. {{ fine.total_amount }}</td>
+                                                <td>{{ fine.issued_date }}</td>
+                                                <td>
+                                                    {% if fine.status == 'pending' %}
+                                                        <span class="badge bg-warning">Pending</span>
+                                                    {% else %}
+                                                        <span class="badge bg-success">Paid</span>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <p class="text-muted text-center">No fines found.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Driver Information -->
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card shadow">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">Driver Information</h6>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>License ID:</strong></td>
+                                    <td>{{ driver.license_id }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Name:</strong></td>
+                                    <td>{{ driver.driver_name }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Address:</strong></td>
+                                    <td>{{ driver.home_address }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Vehicle Class:</strong></td>
+                                    <td>{{ driver.class_of_vehicle }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card shadow">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">License Details</h6>
+                        </div>
+                        <div class="card-body">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <td><strong>Issue Date:</strong></td>
+                                    <td>{{ driver.license_issue_date }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Expiry Date:</strong></td>
+                                    <td>{{ driver.license_expire_date }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Status:</strong></td>
+                                    <td>
+                                        {% if license_warning %}
+                                            <span class="badge bg-warning">Expiring Soon</span>
+                                        {% else %}
+                                            <span class="badge bg-success">Valid</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

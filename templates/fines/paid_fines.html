@@ -1,0 +1,267 @@
+{% extends 'base.html' %}
+
+{% block title %}Paid Fines - STFMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">My Paid Fines</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{% url 'driver_dashboard' %}" class="btn btn-secondary me-2">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+            <div class="btn-group me-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()">
+                    <i class="fas fa-print me-1"></i>Print
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="exportTableToCSV()">
+                    <i class="fas fa-download me-1"></i>Export CSV
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="input-group">
+                <input type="text" id="search-input" class="form-control" placeholder="Search fines...">
+                <button class="btn btn-outline-secondary" type="button">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+        <div class="col-md-6 text-end">
+            <span class="badge bg-success fs-6">{{ fines.count }} Paid Fines</span>
+        </div>
+    </div>
+
+    <!-- Fines Table -->
+    <div class="card shadow">
+        <div class="card-header">
+            <h6 class="m-0 font-weight-bold text-primary">Paid Fine Information</h6>
+        </div>
+        <div class="card-body">
+            {% if fines %}
+                <div class="table-responsive">
+                    <table class="table table-hover" id="fines-table">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Ref No</th>
+                                <th>Vehicle</th>
+                                <th>Place</th>
+                                <th>Amount</th>
+                                <th>Issued Date</th>
+                                <th>Paid Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for fine in fines %}
+                            <tr>
+                                <td><strong>{{ fine.ref_no }}</strong></td>
+                                <td>{{ fine.vehicle_no }}</td>
+                                <td>{{ fine.place }}</td>
+                                <td>Rs. {{ fine.total_amount }}</td>
+                                <td>{{ fine.issued_date }}</td>
+                                <td>{{ fine.paid_date }}</td>
+                                <td><span class="badge bg-success">Paid</span></td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#viewFineModal{{ fine.ref_no }}">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="printReceipt('{{ fine.ref_no }}')">
+                                            <i class="fas fa-print"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                {% if is_paginated %}
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">&laquo; First</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                            </li>
+                        {% endif %}
+                        
+                        <li class="page-item active">
+                            <span class="page-link">
+                                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-receipt fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No paid fines found</h5>
+                    <p class="text-muted">Paid fines will appear here once you complete payments.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- View Fine Modals -->
+{% for fine in fines %}
+<div class="modal fade" id="viewFineModal{{ fine.ref_no }}" tabindex="-1" aria-labelledby="viewFineModalLabel{{ fine.ref_no }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewFineModalLabel{{ fine.ref_no }}">Fine Details - {{ fine.ref_no }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Driver Information</h6>
+                        <table class="table table-borderless">
+                            <tr><td><strong>License ID:</strong></td><td>{{ fine.license_id.license_id }}</td></tr>
+                            <tr><td><strong>Driver Name:</strong></td><td>{{ fine.license_id.driver_name }}</td></tr>
+                            <tr><td><strong>Vehicle Number:</strong></td><td>{{ fine.vehicle_no }}</td></tr>
+                            <tr><td><strong>Vehicle Class:</strong></td><td>{{ fine.class_of_vehicle }}</td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Fine Information</h6>
+                        <table class="table table-borderless">
+                            <tr><td><strong>Place:</strong></td><td>{{ fine.place }}</td></tr>
+                            <tr><td><strong>Court:</strong></td><td>{{ fine.court }}</td></tr>
+                            <tr><td><strong>Provisions:</strong></td><td>{{ fine.provisions }}</td></tr>
+                            <tr><td><strong>Amount:</strong></td><td>Rs. {{ fine.total_amount }}</td></tr>
+                            <tr><td><strong>Status:</strong></td><td><span class="badge bg-success">Paid</span></td></tr>
+                        </table>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <h6>Timeline</h6>
+                        <table class="table table-borderless">
+                            <tr><td><strong>Issued Date:</strong></td><td>{{ fine.issued_date }}</td></tr>
+                            <tr><td><strong>Issued Time:</strong></td><td>{{ fine.issued_time }}</td></tr>
+                            <tr><td><strong>Expiry Date:</strong></td><td>{{ fine.expire_date }}</td></tr>
+                            <tr><td><strong>Court Date:</strong></td><td>{{ fine.court_date }}</td></tr>
+                            <tr><td><strong>Paid Date:</strong></td><td>{{ fine.paid_date }}</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" onclick="printReceipt('{{ fine.ref_no }}')">
+                    <i class="fas fa-print me-2"></i>Print Receipt
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<script>
+function exportTableToCSV() {
+    var table = document.getElementById('fines-table');
+    var csv = [];
+    var rows = table.querySelectorAll('tr');
+    
+    for (var i = 0; i < rows.length; i++) {
+        var row = [], cols = rows[i].querySelectorAll('td, th');
+        
+        for (var j = 0; j < cols.length; j++) {
+            var text = cols[j].innerText.replace(/"/g, '""');
+            row.push('"' + text + '"');
+        }
+        
+        csv.push(row.join(','));
+    }
+    
+    var csvContent = 'data:text/csv;charset=utf-8,' + csv.join('\n');
+    var encodedUri = encodeURI(csvContent);
+    var link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', 'paid_fines.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+function printReceipt(fineRef) {
+    // Create a new window for printing
+    var printWindow = window.open('', '_blank');
+    printWindow.document.write(`
+        <html>
+        <head>
+            <title>Payment Receipt - ${fineRef}</title>
+            <style>
+                body { font-family: Arial, sans-serif; margin: 20px; }
+                .receipt { border: 2px solid #000; padding: 20px; max-width: 500px; margin: 0 auto; }
+                .header { text-align: center; border-bottom: 1px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
+                .row { display: flex; justify-content: space-between; margin: 10px 0; }
+                .label { font-weight: bold; }
+                .footer { text-align: center; margin-top: 30px; font-size: 12px; }
+            </style>
+        </head>
+        <body>
+            <div class="receipt">
+                <div class="header">
+                    <h2>Traffic_challan</h2>
+                    <h3>Payment Receipt</h3>
+                    <p>Fine Reference: ${fineRef}</p>
+                </div>
+                <div class="row">
+                    <span class="label">Date:</span>
+                    <span>${new Date().toLocaleDateString()}</span>
+                </div>
+                <div class="row">
+                    <span class="label">Status:</span>
+                    <span>PAID</span>
+                </div>
+                <div class="footer">
+                    <p>This receipt confirms that the fine has been paid in full.</p>
+                    <p>Thank you for your payment.</p>
+                </div>
+            </div>
+        </body>
+        </html>
+    `);
+    printWindow.document.close();
+    printWindow.print();
+}
+
+// Search functionality
+document.getElementById('search-input').addEventListener('input', function() {
+    var searchTerm = this.value.toLowerCase();
+    var tableRows = document.querySelectorAll('#fines-table tbody tr');
+    
+    tableRows.forEach(function(row) {
+        var text = row.textContent.toLowerCase();
+        if (text.includes(searchTerm)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}

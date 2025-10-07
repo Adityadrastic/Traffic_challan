@@ -1,0 +1,25 @@
+Sample Login Details
+
+Traffic Police Admin:
+Email: stfmssample@gmail.com
+Password: password123
+
+Motor Traffic Department:
+Email: mtd@stfms.com
+Password: password123
+
+Traffic Police Officer:
+Email: P55555@stfms.com
+Password: password123
+
+Driver:
+Email: B4500800@gmail.com
+Password: password123
+
+--- Additional Test Accounts ---
+Admin: admin@test.local / password123
+TPO: tpo@test.local / password123
+Driver: driver@test.local / password123
+MTD: mtd@test.local / password123
+
+

@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Add Fine Ticket - STFMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Add New Fine Ticket</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{% url 'admin_fine_tickets' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Fine Tickets
+            </a>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-plus-circle me-2"></i>Fine Ticket Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.fine_id.id_for_label }}" class="form-label">
+                                        <i class="fas fa-hashtag me-1"></i>Fine ID
+                                    </label>
+                                    {{ form.fine_id }}
+                                    {% if form.fine_id.errors %}
+                                        <div class="text-danger">
+                                            {% for error in form.fine_id.errors %}
+                                                <small>{{ error }}</small>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted">Unique identifier for the fine ticket (e.g., 110, 111)</small>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.fine_amount.id_for_label }}" class="form-label">
+                                        <i class="fas fa-money-bill-wave me-1"></i>Fine Amount (Rs.)
+                                    </label>
+                                    {{ form.fine_amount }}
+                                    {% if form.fine_amount.errors %}
+                                        <div class="text-danger">
+                                            {% for error in form.fine_amount.errors %}
+                                                <small>{{ error }}</small>
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <small class="form-text text-muted">Amount to be charged for this violation</small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.section_of_act.id_for_label }}" class="form-label">
+                                <i class="fas fa-gavel me-1"></i>Section of Act
+                            </label>
+                            {{ form.section_of_act }}
+                            {% if form.section_of_act.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.section_of_act.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">Legal section reference (e.g., Section 32, Section 128B)</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.provision.id_for_label }}" class="form-label">
+                                <i class="fas fa-file-alt me-1"></i>Provision Description
+                            </label>
+                            {{ form.provision }}
+                            {% if form.provision.errors %}
+                                <div class="text-danger">
+                                    {% for error in form.provision.errors %}
+                                        <small>{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <small class="form-text text-muted">Detailed description of the traffic violation</small>
+                        </div>
+                        
+                        <div class="text-end">
+                            <button type="button" class="btn btn-secondary me-2" onclick="history.back()">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Add Fine Ticket
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Information Card -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="alert alert-info">
+                <h6><i class="fas fa-info-circle me-2"></i>Important Notes:</h6>
+                <ul class="mb-0">
+                    <li>Fine ID must be unique across all tickets</li>
+                    <li>Section of Act should reference the relevant traffic law</li>
+                    <li>Provision should clearly describe the violation</li>
+                    <li>Fine amount will be used when issuing fines for this violation</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,277 @@
+{% extends 'base.html' %}
+
+{% block title %}MTD Dashboard - STFMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 d-md-block bg-light sidebar collapse">
+            <div class="position-sticky pt-3">
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{% url 'mtd_dashboard' %}">
+                            <i class="fas fa-tachometer-alt me-2"></i>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'add_driver' %}">
+                            <i class="fas fa-user-plus me-2"></i>
+                            Add Driver
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'view_all_drivers' %}">
+                            <i class="fas fa-users me-2"></i>
+                            View All Drivers
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'add_revenue_license' %}">
+                            <i class="fas fa-file-invoice me-2"></i>
+                            Add Revenue License
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'view_revenue_licenses' %}">
+                            <i class="fas fa-list me-2"></i>
+                            View Revenue Licenses
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+            <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                <h1 class="h2">MTD Dashboard</h1>
+                <div class="btn-toolbar mb-2 mb-md-0">
+                    <div class="btn-group me-2">
+                        <span class="btn btn-sm btn-outline-secondary">Account Holder: Motor Traffic Department</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Cards -->
+            <div class="row mb-4">
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-primary shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                        Total Drivers</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_drivers }}</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-users fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-success shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                        Total Vehicles</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_vehicles }}</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-car fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-warning shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                        Expiring Licenses</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ expiring_licenses }}</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-exclamation-triangle fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xl-3 col-md-6 mb-4">
+                    <div class="card border-left-info shadow h-100 py-2">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                        Expiring Revenue</div>
+                                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ expiring_revenue }}</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-file-invoice fa-2x text-gray-300"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card shadow">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-3 mb-3">
+                                    <a href="{% url 'add_driver' %}" class="btn btn-primary btn-lg btn-block">
+                                        <i class="fas fa-user-plus me-2"></i>
+                                        Register New Driver
+                                    </a>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <a href="{% url 'view_all_drivers' %}" class="btn btn-info btn-lg btn-block">
+                                        <i class="fas fa-users me-2"></i>
+                                        Manage Drivers
+                                    </a>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <a href="{% url 'add_revenue_license' %}" class="btn btn-success btn-lg btn-block">
+                                        <i class="fas fa-file-invoice me-2"></i>
+                                        Add Revenue License
+                                    </a>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <a href="{% url 'view_revenue_licenses' %}" class="btn btn-warning btn-lg btn-block">
+                                        <i class="fas fa-list me-2"></i>
+                                        View All Licenses
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activities -->
+            <div class="row">
+                <div class="col-lg-6">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                            <h6 class="m-0 font-weight-bold text-primary">Recent Driver Registrations</h6>
+                            <a href="{% url 'view_all_drivers' %}" class="btn btn-sm btn-primary">View All</a>
+                        </div>
+                        <div class="card-body">
+                            {% if recent_drivers %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>License ID</th>
+                                                <th>Name</th>
+                                                <th>Registered</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for driver in recent_drivers %}
+                                            <tr>
+                                                <td>{{ driver.license_id }}</td>
+                                                <td>{{ driver.driver_name }}</td>
+                                                <td>{{ driver.user.registered_at }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <p class="text-muted">No recent driver registrations</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                            <h6 class="m-0 font-weight-bold text-primary">Recent Revenue Licenses</h6>
+                            <a href="{% url 'view_revenue_licenses' %}" class="btn btn-sm btn-primary">View All</a>
+                        </div>
+                        <div class="card-body">
+                            {% if recent_vehicles %}
+                                <div class="table-responsive">
+                                    <table class="table table-sm">
+                                        <thead>
+                                            <tr>
+                                                <th>Vehicle No</th>
+                                                <th>Owner</th>
+                                                <th>Type</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for vehicle in recent_vehicles %}
+                                            <tr>
+                                                <td>{{ vehicle.vehicle_no }}</td>
+                                                <td>{{ vehicle.owner_name }}</td>
+                                                <td>{{ vehicle.vehicle_type }}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            {% else %}
+                                <p class="text-muted">No recent revenue licenses</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts and Notifications -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card shadow">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">System Alerts</h6>
+                        </div>
+                        <div class="card-body">
+                            {% if expiring_licenses > 0 %}
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i>
+                                    <strong>{{ expiring_licenses }}</strong> driver license(s) will expire within 30 days.
+                                    <a href="{% url 'view_all_drivers' %}" class="alert-link">Review now</a>
+                                </div>
+                            {% endif %}
+                            
+                            {% if expiring_revenue > 0 %}
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    <strong>{{ expiring_revenue }}</strong> revenue license(s) will expire within 30 days.
+                                    <a href="{% url 'view_revenue_licenses' %}" class="alert-link">Review now</a>
+                                </div>
+                            {% endif %}
+                            
+                            {% if expiring_licenses == 0 and expiring_revenue == 0 %}
+                                <div class="alert alert-success">
+                                    <i class="fas fa-check-circle me-2"></i>
+                                    All licenses are up to date. No immediate action required.
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+{% endblock %}

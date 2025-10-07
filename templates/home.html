@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Traffic challan{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Hero Section -->
+    <div class="row bg-primary text-white py-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold">Traffic challan</h1>
+                    <p class="lead">Streamline traffic violation management with our comprehensive digital solution. Efficient, transparent, and user-friendly.</p>
+                    <div class="mt-4">
+                        {% if user.is_authenticated %}
+                            {% if user.user_type == 'admin' %}
+                                <a href="{% url 'admin_dashboard' %}" class="btn btn-light btn-lg me-3">Go to Dashboard</a>
+                            {% elif user.user_type == 'tpo' %}
+                                <a href="{% url 'tpo_dashboard' %}" class="btn btn-light btn-lg me-3">Go to Dashboard</a>
+                            {% elif user.user_type == 'driver' %}
+                                <a href="{% url 'driver_dashboard' %}" class="btn btn-light btn-lg me-3">Go to Dashboard</a>
+                            {% elif user.user_type == 'mtd' %}
+                                <a href="{% url 'mtd_dashboard' %}" class="btn btn-light btn-lg me-3">Go to Dashboard</a>
+                            {% endif %}
+                            <a href="{% url 'profile' %}" class="btn btn-outline-light btn-lg">Profile</a>
+                        {% else %}
+                            <a href="{% url 'register' %}" class="btn btn-light btn-lg me-3">Get Started</a>
+                            <a href="{% url 'user_login' %}" class="btn btn-outline-light btn-lg">Login</a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <i class="fas fa-traffic-light" style="font-size: 8rem; opacity: 0.8;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="container py-5">
+        <h2 class="text-center mb-5">System Features</h2>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-user-shield text-primary mb-3" style="font-size: 3rem;"></i>
+                        <h5 class="card-title">Role-Based Access</h5>
+                        <p class="card-text">Different interfaces for Traffic Police Admin, Officers, Drivers, and MTD personnel.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-receipt text-primary mb-3" style="font-size: 3rem;"></i>
+                        <h5 class="card-title">Digital Fine Management</h5>
+                        <p class="card-text">Issue, track, and manage traffic fines electronically with real-time updates.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-chart-line text-primary mb-3" style="font-size: 3rem;"></i>
+                        <h5 class="card-title">Analytics & Reporting</h5>
+                        <p class="card-text">Comprehensive reporting and analytics for better decision making.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Types Section -->
+    <div class="container py-5">
+        <h2 class="text-center mb-5">User Types</h2>
+        <div class="row g-4">
+            <div class="col-lg-3 col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-user-tie text-danger mb-3" style="font-size: 3rem;"></i>
+                        <h5 class="card-title">Traffic Police Admin</h5>
+                        <p class="card-text">Manage officers, drivers, and oversee the entire system.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-user-police text-warning mb-3" style="font-size: 3rem;"></i>
+                        <h5 class="card-title">Traffic Police Officer</h5>
+                        <p class="card-text">Issue fines and check vehicle/driver information.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-user text-info mb-3" style="font-size: 3rem;"></i>
+                        <h5 class="card-title">Vehicle Driver</h5>
+                        <p class="card-text">View and manage personal fines and license information.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center">
+                        <i class="fas fa-building text-success mb-3" style="font-size: 3rem;"></i>
+                        <h5 class="card-title">Motor Traffic Department</h5>
+                        <p class="card-text">Manage driver registrations and revenue licenses.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA / Quick Actions Section -->
+    <div class="row bg-light py-5">
+        <div class="container text-center">
+            {% if user.is_authenticated %}
+                <h3>Quick Actions</h3>
+                <div class="d-flex flex-wrap justify-content-center gap-3 mt-3">
+                    {% if user.user_type == 'admin' %}
+                        <a href="{% url 'add_traffic_officer' %}" class="btn btn-primary">Add Traffic Officer</a>
+                        <a href="{% url 'add_driver' %}" class="btn btn-primary">Add Driver</a>
+                        <a href="{% url 'view_all_tpos' %}" class="btn btn-outline-primary">Manage Officers</a>
+                        <a href="{% url 'view_all_drivers' %}" class="btn btn-outline-primary">Manage Drivers</a>
+                        <a href="{% url 'admin_pending_fines' %}" class="btn btn-outline-primary">Pending Fines</a>
+                    {% elif user.user_type == 'tpo' %}
+                        <a href="{% url 'add_new_fine' %}" class="btn btn-primary">Issue Fine</a>
+                        <a href="{% url 'view_reported_fine' %}" class="btn btn-outline-primary">My Fines</a>
+                    {% elif user.user_type == 'driver' %}
+                        <a href="{% url 'pending_fines' %}" class="btn btn-primary">View Pending Fines</a>
+                        <a href="{% url 'paid_fines' %}" class="btn btn-outline-primary">View Paid Fines</a>
+                    {% elif user.user_type == 'mtd' %}
+                        <a href="{% url 'add_revenue_license' %}" class="btn btn-primary">Add Revenue License</a>
+                        <a href="{% url 'view_all_drivers' %}" class="btn btn-outline-primary">View Drivers</a>
+                    {% endif %}
+                </div>
+            {% else %}
+                <h3>Ready to Get Started?</h3>
+                <p class="lead">Join thousands of users who are already using our system.</p>
+                <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Register Now</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

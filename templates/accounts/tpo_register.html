@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}TPO Registration - STFMS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header d-flex align-items-center justify-content-between">
+                    <h5 class="mb-0">Traffic Police Officer Registration</h5>
+                    <a href="{% url 'register' %}" class="btn btn-sm btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Back
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} mb-3">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <span class="text-muted">Creating profile for:</span>
+                        <div class="mt-1"><strong>{{ user.email }}</strong></div>
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label class="form-label" for="id_police_id">Police ID</label>
+                            {{ form.police_id }}
+                            {% if form.police_id.errors %}
+                                <div class="text-danger small mt-1">{{ form.police_id.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="id_officer_name">Officer Name</label>
+                            {{ form.officer_name }}
+                            {% if form.officer_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.officer_name.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="id_police_station">Police Station</label>
+                            {{ form.police_station }}
+                            {% if form.police_station.errors %}
+                                <div class="text-danger small mt-1">{{ form.police_station.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="id_court">Court</label>
+                            {{ form.court }}
+                            {% if form.court.errors %}
+                                <div class="text-danger small mt-1">{{ form.court.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'register' %}" class="btn btn-outline-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-user-plus me-1"></i>Create TPO Account
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,216 @@
+{% extends 'base.html' %}
+
+{% block title %}Issue New Fine - STFMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Issue New Fine</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{% url 'tpo_dashboard' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Fine Details</h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.license_id.id_for_label }}" class="form-label">Driver License ID *</label>
+                                    {{ form.license_id }}
+                                    {% if form.license_id.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.license_id.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.vehicle_no.id_for_label }}" class="form-label">Vehicle Number *</label>
+                                    {{ form.vehicle_no }}
+                                    {% if form.vehicle_no.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.vehicle_no.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.class_of_vehicle.id_for_label }}" class="form-label">Class of Vehicle *</label>
+                                    {{ form.class_of_vehicle }}
+                                    {% if form.class_of_vehicle.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.class_of_vehicle.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.place.id_for_label }}" class="form-label">Place of Violation *</label>
+                                    {{ form.place }}
+                                    {% if form.place.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.place.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.court.id_for_label }}" class="form-label">Court *</label>
+                                    {{ form.court }}
+                                    {% if form.court.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.court.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.provisions.id_for_label }}" class="form-label">Violation Provision *</label>
+                                    {{ form.provisions }}
+                                    {% if form.provisions.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.provisions.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.total_amount.id_for_label }}" class="form-label">Fine Amount (Rs.) *</label>
+                                    {{ form.total_amount }}
+                                    {% if form.total_amount.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.total_amount.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                    <div class="form-text">Amount will be automatically calculated based on the provision selected.</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-4">
+                        
+                        <div class="d-flex justify-content-between">
+                            <button type="button" class="btn btn-secondary" onclick="history.back()">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Issue Fine
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Quick Information</h6>
+                </div>
+                <div class="card-body">
+                    <h6>Fine Issuance Guidelines:</h6>
+                    <ul class="small">
+                        <li>Ensure all details are accurate before issuing</li>
+                        <li>Verify driver license and vehicle information</li>
+                        <li>Select the appropriate violation provision</li>
+                        <li>Fine amount is automatically calculated</li>
+                        <li>Driver has 21 days to pay the fine</li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <h6>Current Officer:</h6>
+                    <p class="mb-1"><strong>ID:</strong> {{ user.tpo_profile.police_id }}</p>
+                    <p class="mb-1"><strong>Name:</strong> {{ user.tpo_profile.officer_name }}</p>
+                    <p class="mb-0"><strong>Station:</strong> {{ user.tpo_profile.police_station }}</p>
+                </div>
+            </div>
+            
+            <div class="card shadow mt-3">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Recent Fines</h6>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small">Your recent fine issuances will appear here.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Auto-calculate fine amount when provision is selected
+document.getElementById('id_provisions').addEventListener('change', function() {
+    var selectedOption = this.options[this.selectedIndex];
+    var totalAmountInput = document.getElementById('id_total_amount');
+    
+    if (selectedOption.value) {
+        // Get the fine amount from the selected option
+        var fineAmount = selectedOption.getAttribute('data-amount');
+        if (fineAmount) {
+            totalAmountInput.value = fineAmount;
+        }
+    }
+});
+
+// Form validation
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+</script>
+{% endblock %}

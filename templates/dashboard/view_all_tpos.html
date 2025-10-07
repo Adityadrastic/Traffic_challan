@@ -1,0 +1,372 @@
+{% extends 'base.html' %}
+
+{% block title %}View All Traffic Police Officers - STFMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">All Traffic Police Officers</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            {% if user.user_type == 'admin' %}
+                <a href="{% url 'add_traffic_officer' %}" class="btn btn-primary me-2">
+                    <i class="fas fa-user-plus me-2"></i>Add New Officer
+                </a>
+            {% endif %}
+            <div class="btn-group me-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="window.print()">
+                    <i class="fas fa-print me-1"></i>Print
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="exportTableToCSV()">
+                    <i class="fas fa-download me-1"></i>Export CSV
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">Total Officers</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_tpos }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-shield fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">Active Officers</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ active_tpos }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-check-circle fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">Pending Officers</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ pending_tpos }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-clock fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6 mb-3">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">Search Results</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">{{ page_obj.paginator.count }}</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-search fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search and Filter -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <div class="input-group">
+                <input type="text" id="search-input" class="form-control" placeholder="Search officers...">
+                <button class="btn btn-outline-secondary" type="button">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+        <div class="col-md-6 text-end">
+            <span class="badge bg-primary fs-6">{{ page_obj.paginator.count }} Officers</span>
+        </div>
+    </div>
+
+    <!-- TPOs Table -->
+    <div class="card shadow">
+        <div class="card-header">
+            <h6 class="m-0 font-weight-bold text-primary">Officer Information</h6>
+        </div>
+        <div class="card-body">
+            {% if tpos %}
+                <div class="table-responsive">
+                    <table class="table table-hover" id="tpos-table">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Police ID</th>
+                                <th>Officer Name</th>
+                                <th>Email</th>
+                                <th>Police Station</th>
+                                <th>Court</th>
+                                <th>Fines Issued</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for tpo in tpos %}
+                            <tr>
+                                <td><strong>{{ tpo.police_id }}</strong></td>
+                                <td>{{ tpo.officer_name }}</td>
+                                <td>{{ tpo.user.email }}</td>
+                                <td>{{ tpo.police_station }}</td>
+                                <td>{{ tpo.court }}</td>
+                                <td>
+                                    <span class="badge bg-info me-1">{{ tpo.total_fines }} Total</span>
+                                    {% if tpo.pending_fines > 0 %}
+                                        <span class="badge bg-warning">{{ tpo.pending_fines }} Pending</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if tpo.user.status == 'verified' %}
+                                        <span class="badge bg-success">Active</span>
+                                    {% elif tpo.user.status == 'pending' %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-outline-info" data-bs-toggle="modal" data-bs-target="#viewTPOModal{{ tpo.police_id }}">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                        {% if user.user_type == 'admin' %}
+                                            <a href="{% url 'edit_tpo' tpo.police_id %}" class="btn btn-outline-warning">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteTPOModal{{ tpo.police_id }}">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                {% if is_paginated %}
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">&laquo; First</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                            </li>
+                        {% endif %}
+                        
+                        <li class="page-item active">
+                            <span class="page-link">
+                                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                            </span>
+                        </li>
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Last &raquo;</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-user-shield fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No traffic officers found</h5>
+                    <p class="text-muted">Traffic officers will appear here once they are registered.</p>
+                    {% if user.user_type == 'admin' %}
+                        <a href="{% url 'add_traffic_officer' %}" class="btn btn-primary">
+                            <i class="fas fa-user-plus me-2"></i>Add First Officer
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- View TPO Modals -->
+{% for tpo in tpos %}
+<div class="modal fade" id="viewTPOModal{{ tpo.police_id }}" tabindex="-1" aria-labelledby="viewTPOModalLabel{{ tpo.police_id }}" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewTPOModalLabel{{ tpo.police_id }}">Officer Details - {{ tpo.officer_name }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6>Personal Information</h6>
+                        <table class="table table-borderless">
+                            <tr><td><strong>Police ID:</strong></td><td>{{ tpo.police_id }}</td></tr>
+                            <tr><td><strong>Officer Name:</strong></td><td>{{ tpo.officer_name }}</td></tr>
+                            <tr><td><strong>Email:</strong></td><td>{{ tpo.user.email }}</td></tr>
+                            <tr><td><strong>Status:</strong></td><td>
+                                {% if tpo.user.status == 'verified' %}
+                                    <span class="badge bg-success">Active</span>
+                                {% elif tpo.user.status == 'pending' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Inactive</span>
+                                {% endif %}
+                            </td></tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Assignment Information</h6>
+                        <table class="table table-borderless">
+                            <tr><td><strong>Police Station:</strong></td><td>{{ tpo.police_station }}</td></tr>
+                            <tr><td><strong>Court:</strong></td><td>{{ tpo.court }}</td></tr>
+                            <tr><td><strong>Registration Date:</strong></td><td>{{ tpo.user.registered_at|date:"M d, Y" }}</td></tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-12">
+                        <h6>Fine Statistics</h6>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card bg-primary text-white">
+                                    <div class="card-body text-center">
+                                        <h4>{{ tpo.total_fines }}</h4>
+                                        <small>Total Fines</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-warning text-white">
+                                    <div class="card-body text-center">
+                                        <h4>{{ tpo.pending_fines }}</h4>
+                                        <small>Pending Fines</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-success text-white">
+                                    <div class="card-body text-center">
+                                        <h4>{{ tpo.paid_fines }}</h4>
+                                        <small>Paid Fines</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                {% if user.user_type == 'admin' %}
+                    <a href="{% url 'edit_tpo' tpo.police_id %}" class="btn btn-warning">
+                        <i class="fas fa-edit me-2"></i>Edit
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<!-- Delete TPO Modals -->
+{% if user.user_type == 'admin' %}
+{% for tpo in tpos %}
+<div class="modal fade" id="deleteTPOModal{{ tpo.police_id }}" tabindex="-1" aria-labelledby="deleteTPOModalLabel{{ tpo.police_id }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteTPOModalLabel{{ tpo.police_id }}">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete officer <strong>{{ tpo.officer_name }}</strong> ({{ tpo.police_id }})?</p>
+                <p class="text-danger">This action cannot be undone and will remove all associated data.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{% url 'delete_tpo' tpo.police_id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash me-2"></i>Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endif %}
+
+<script>
+function exportTableToCSV() {
+    var table = document.getElementById('tpos-table');
+    var csv = [];
+    var rows = table.querySelectorAll('tr');
+    
+    for (var i = 0; i < rows.length; i++) {
+        var row = [], cols = rows[i].querySelectorAll('td, th');
+        
+        for (var j = 0; j < cols.length; j++) {
+            var text = cols[j].innerText.replace(/"/g, '""');
+            row.push('"' + text + '"');
+        }
+        
+        csv.push(row.join(','));
+    }
+    
+    var csvContent = 'data:text/csv;charset=utf-8,' + csv.join('\n');
+    var encodedUri = encodeURI(csvContent);
+    var link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', 'traffic_officers.csv');
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+// Search functionality
+document.getElementById('search-input').addEventListener('input', function() {
+    var searchTerm = this.value.toLowerCase();
+    var tableRows = document.querySelectorAll('#tpos-table tbody tr');
+    
+    tableRows.forEach(function(row) {
+        var text = row.textContent.toLowerCase();
+        if (text.includes(searchTerm)) {
+            row.style.display = '';
+        } else {
+            row.style.display = 'none';
+        }
+    });
+});
+</script>
+{% endblock %}

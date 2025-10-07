@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}Check Revenue License - STFMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+        <h1 class="h2">Check Revenue License</h1>
+        <div class="btn-toolbar mb-2 mb-md-0">
+            <a href="{% url 'tpo_dashboard' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Search Vehicle</h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="needs-validation" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <label for="vehicle_no" class="form-label">Vehicle Number *</label>
+                                    <input type="text" class="form-control" id="vehicle_no" name="vehicle_no" 
+                                           placeholder="Enter vehicle number (e.g., ABC-1234)" required>
+                                    <div class="form-text">Enter the complete vehicle number to check revenue license status.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="form-label">&nbsp;</label>
+                                    <button type="submit" class="btn btn-primary d-block w-100">
+                                        <i class="fas fa-search me-2"></i>Search
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            {% if searched %}
+                {% if license %}
+                    <div class="card shadow mt-4">
+                        <div class="card-header">
+                            <h6 class="m-0 font-weight-bold text-primary">Revenue License Information</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Vehicle Number:</strong></td>
+                                            <td>{{ license.vehicle_no }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Reference No:</strong></td>
+                                            <td>{{ license.reference_no }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Vehicle Type:</strong></td>
+                                            <td>{{ license.vehicle_type }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Fuel Type:</strong></td>
+                                            <td>{{ license.fuel_type }}</td>
+                                        </tr>
+                                    </table>
+                                </div>
+                                <div class="col-md-6">
+                                    <table class="table table-borderless">
+                                        <tr>
+                                            <td><strong>Owner Name:</strong></td>
+                                            <td>{{ license.owner_name }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Owner Address:</strong></td>
+                                            <td>{{ license.owner_address }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Issue Date:</strong></td>
+                                            <td>{{ license.issue_date }}</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Expiry Date:</strong></td>
+                                            <td>
+                                                {{ license.expire_date }}
+                                                {% if license.expire_date < today %}
+                                                    <span class="badge bg-danger ms-2">Expired</span>
+                                                {% elif license.expire_date <= thirty_days_from_now %}
+                                                    <span class="badge bg-warning ms-2">Expiring Soon</span>
+                                                {% else %}
+                                                    <span class="badge bg-success ms-2">Valid</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </div>
+                            </div>
+                            
+                            <hr>
+                            
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="alert alert-info">
+                                        <h6><i class="fas fa-info-circle me-2"></i>License Status</h6>
+                                        {% if license.expire_date < today %}
+                                            <p class="mb-0"><strong>Status:</strong> <span class="text-danger">EXPIRED</span> - This vehicle's revenue license has expired and needs renewal.</p>
+                                        {% elif license.expire_date <= thirty_days_from_now %}
+                                            <p class="mb-0"><strong>Status:</strong> <span class="text-warning">EXPIRING SOON</span> - This vehicle's revenue license will expire within 30 days.</p>
+                                        {% else %}
+                                            <p class="mb-0"><strong>Status:</strong> <span class="text-success">VALID</span> - This vehicle's revenue license is currently valid.</p>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="card shadow mt-4">
+                        <div class="card-body text-center py-4">
+                            <i class="fas fa-exclamation-triangle fa-3x text-warning mb-3"></i>
+                            <h5>Revenue License Not Found</h5>
+                            <p class="text-muted">No revenue license found for the provided vehicle number.</p>
+                            <a href="{% url 'check_revenue_license' %}" class="btn btn-primary">Search Again</a>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Search Guidelines</h6>
+                </div>
+                <div class="card-body">
+                    <h6>How to Search:</h6>
+                    <ul class="small">
+                        <li>Enter the complete vehicle number</li>
+                        <li>Format: ABC-1234 or ABC1234</li>
+                        <li>Search is case-insensitive</li>
+                        <li>Results show revenue license details</li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <h6>Information Displayed:</h6>
+                    <ul class="small">
+                        <li>Vehicle registration details</li>
+                        <li>Owner information</li>
+                        <li>License validity status</li>
+                        <li>Issue and expiry dates</li>
+                        <li>Vehicle specifications</li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    <h6>Status Indicators:</h6>
+                    <ul class="small">
+                        <li><span class="badge bg-success">Valid</span> - License is current</li>
+                        <li><span class="badge bg-warning">Expiring Soon</span> - Expires within 30 days</li>
+                        <li><span class="badge bg-danger">Expired</span> - License has expired</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="card shadow mt-3">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Current Officer</h6>
+                </div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>ID:</strong> {{ user.tpo_profile.police_id }}</p>
+                    <p class="mb-1"><strong>Name:</strong> {{ user.tpo_profile.officer_name }}</p>
+                    <p class="mb-0"><strong>Station:</strong> {{ user.tpo_profile.police_station }}</p>
+                </div>
+            </div>
+            
+            <div class="card shadow mt-3">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">Quick Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'add_new_fine' %}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-plus me-2"></i>Issue New Fine
+                        </a>
+                        <a href="{% url 'driver_past_fine' %}" class="btn btn-outline-info btn-sm">
+                            <i class="fas fa-history me-2"></i>Check Driver History
+                        </a>
+                        <a href="{% url 'view_reported_fine' %}" class="btn btn-outline-success btn-sm">
+                            <i class="fas fa-list me-2"></i>View My Fines
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Form validation
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        var validation = Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+</script>
+{% endblock %}
+
